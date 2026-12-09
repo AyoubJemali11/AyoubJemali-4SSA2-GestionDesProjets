@@ -8,6 +8,7 @@ class BackendApplicationTests {
 
     @Test
     void contextLoads() {
+        // SpringBootTest fails before this method runs if the application context cannot start.
     }
 
 }

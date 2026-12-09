@@ -1,7 +1,10 @@
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
@@ -26,8 +29,17 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
+    @Transactional
     public Equipe updateEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+        if (equipe.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L’identifiant de l’équipe est requis");
+        }
+        Equipe existing = equipeRepository.findById(equipe.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Équipe inconnue"));
+        existing.setNom(equipe.getNom());
+        existing.setSpecialite(equipe.getSpecialite());
+        existing.setEntreprise(equipe.getEntreprise());
+        return existing;
     }
 
     @Override

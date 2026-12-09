@@ -7,4 +7,5 @@ RUN mvn -B -DskipTests package
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/backend-*.jar app.jar
+USER 10001:10001
 ENTRYPOINT ["java", "-jar", "app.jar"]

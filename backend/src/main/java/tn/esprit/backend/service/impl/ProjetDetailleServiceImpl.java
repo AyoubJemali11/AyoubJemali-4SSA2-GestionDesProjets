@@ -1,7 +1,10 @@
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.repository.ProjetDetailleRepository;
@@ -23,8 +26,21 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
     }
 
     @Override
+    @Transactional
     public ProjetDetaille updateProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+        if (projetDetaille.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L’identifiant du projet détaillé est requis");
+        }
+        ProjetDetaille existing = projetDetailleRepository.findById(projetDetaille.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Projet détaillé inconnu"));
+        existing.setDescription(projetDetaille.getDescription());
+        existing.setTechnologie(projetDetaille.getTechnologie());
+        existing.setCoutProvisoire(projetDetaille.getCoutProvisoire());
+        existing.setDateDebut(projetDetaille.getDateDebut());
+        if (projetDetaille.getProjet() != null) {
+            existing.setProjet(projetDetaille.getProjet());
+        }
+        return existing;
     }
 
     @Override
